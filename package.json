@@ -1,9 +1,9 @@
 {
   "name": "@absolutejs/attach",
-  "version": "0.1.0-beta.0",
+  "version": "0.1.0-beta.1",
   "description": "Let customers attach a file from their device, Google Drive or Dropbox — every source resolves to a plain browser File.",
   "type": "module",
-  "license": "BSL-1.1",
+  "license": "BUSL-1.1",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/absolutejs/attach.git"
