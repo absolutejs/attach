@@ -1,6 +1,6 @@
 {
   "name": "@absolutejs/attach",
-  "version": "0.1.0-beta.1",
+  "version": "0.1.0-beta.2",
   "description": "Let customers attach a file from their device, Google Drive or Dropbox — every source resolves to a plain browser File.",
   "type": "module",
   "license": "BUSL-1.1",
@@ -9,9 +9,11 @@
     "url": "git+https://github.com/absolutejs/attach.git"
   },
   "files": [
-    "dist",
+    "CHANGELOG.md",
+    "LICENSE",
     "README.md",
-    "LICENSE"
+    "changelog.json",
+    "dist"
   ],
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -44,17 +46,18 @@
     "test": "bun test tests",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write src tests package.json README.md",
-    "check:package": "bun run typecheck && bun run test && bun run build && absolute-manifest verify-package",
+    "check:package": "bun run typecheck && bun run test && bun run build && absolute-manifest verify-package && absolute-changelog check",
     "prepublishOnly": "bun run check:package"
   },
   "dependencies": {
     "@absolutejs/manifest": "^0.10.0",
-    "@sinclair/typebox": "^0.34.0"
+    "typebox": "^1.4.8"
   },
   "devDependencies": {
     "typescript": "^5.9.3",
     "@types/bun": "^1.3.14",
-    "prettier": "^3.9.0"
+    "prettier": "^3.9.0",
+    "@absolutejs/changelog": "^0.9.1"
   },
   "absolutejs": {
     "manifestContract": 2
