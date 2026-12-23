@@ -42,6 +42,19 @@ referrers and the Picker API, and add your site to the OAuth web client's
 "Authorized JavaScript origins". Pass the API key and client id. Customers
 grant `drive.file`: access to the single file they pick.
 
+## Failures and health
+
+Every failure is an `AttachError` with a `reason`: `cancelled` (the picker was
+closed, or the caller's own signal aborted a download), `denied` (access wasn't
+granted, or the provider refused a download with 401/403), `unavailable` (a
+picker script couldn't load) or `download`. A refused download carries the
+provider's HTTP `status`; a download that couldn't connect or dropped
+mid-body keeps the original error as `cause`. Use `isAttachCancel` to skip
+cancels when showing errors.
+
+This package runs in the browser and records no server-side health: the app
+that receives the file records its own upload outcomes.
+
 ## License
 
 Business Source License 1.1 — see [LICENSE](./LICENSE). Changes to Apache 2.0
