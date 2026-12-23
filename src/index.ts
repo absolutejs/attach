@@ -34,11 +34,18 @@ export type AttachFailure =
 
 export class AttachError extends Error {
   readonly reason: AttachFailure;
+  /** The provider's HTTP status, when a download was refused. */
+  readonly status?: number;
 
-  constructor(reason: AttachFailure, message: string) {
-    super(message);
+  constructor(
+    reason: AttachFailure,
+    message: string,
+    options?: ErrorOptions & { status?: number },
+  ) {
+    super(message, options);
     this.name = "AttachError";
     this.reason = reason;
+    if (options?.status !== undefined) this.status = options.status;
   }
 }
 
@@ -92,18 +99,30 @@ export const downloadAttachment = async (
   name: string,
   init?: RequestInit,
 ) => {
+  // An abort of the caller's own signal is a cancel, not a failed download.
+  const failed = (error: unknown) =>
+    init?.signal?.aborted
+      ? new AttachError("cancelled", `Downloading ${name} was cancelled.`, { cause: error })
+      : new AttachError("download", `Couldn't download ${name}.`, { cause: error });
   let response: Response;
   try {
     response = await fetch(url, init);
-  } catch {
-    throw new AttachError("download", `Couldn't download ${name}.`);
+  } catch (error) {
+    throw failed(error);
   }
   if (!response.ok)
     throw new AttachError(
       response.status === 401 || response.status === 403 ? "denied" : "download",
       `Couldn't download ${name} (${response.status}).`,
+      { status: response.status },
     );
-  const blob = await response.blob();
+  // The body can still fail after the headers arrive (a dropped connection).
+  let blob: Blob;
+  try {
+    blob = await response.blob();
+  } catch (error) {
+    throw failed(error);
+  }
 
   return new File([blob], name, {
     type: blob.type && blob.type !== "application/octet-stream"
